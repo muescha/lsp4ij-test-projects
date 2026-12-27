@@ -1,0 +1,8 @@
+{
+  "id": "wrong-command",
+  "name": "Wrong Command",
+  "programArgs": { "default": "/usr/local/bin/no-such-language-server --stdio" },
+  "fileTypeMappings": [
+    { "fileType": { "patterns": ["*.wrong"] }, "languageId": "wrong" }
+  ]
+}

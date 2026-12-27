@@ -1,0 +1,8 @@
+{
+  "id": "crash-server",
+  "name": "Crash Server",
+  "programArgs": { "default": "python3 \"$PROJECT_DIR$/server/crash_server.py\"" },
+  "fileTypeMappings": [
+    { "fileType": { "patterns": ["*.crash"] }, "languageId": "crash" }
+  ]
+}

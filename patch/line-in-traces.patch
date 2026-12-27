@@ -1,0 +1,83 @@
+diff --git a/src/main/java/com/redhat/devtools/lsp4ij/console/LSPConsoleToolWindowPanel.java b/src/main/java/com/redhat/devtools/lsp4ij/console/LSPConsoleToolWindowPanel.java
+index d9292340..6a766ece 100644
+--- a/src/main/java/com/redhat/devtools/lsp4ij/console/LSPConsoleToolWindowPanel.java
++++ b/src/main/java/com/redhat/devtools/lsp4ij/console/LSPConsoleToolWindowPanel.java
+@@ -788,6 +788,16 @@ public class LSPConsoleToolWindowPanel extends SimpleToolWindowPanel implements
+         }
+     }
+ 
++    public void showStopLine(@NotNull LanguageServerProcessTreeNode processTreeNode) {
++        if (isDisposed()) {
++            return;
++        }
++        var consoleOrErrorPanel = consoles.getValue(processTreeNode, true);
++        if (consoleOrErrorPanel != null) {
++            consoleOrErrorPanel.showStopLine();
++        }
++    }
++
+     public void showError(@NotNull LanguageServerProcessTreeNode processTreeNode, Throwable exception) {
+         if (isDisposed() || !isInTree(processTreeNode)) {
+             return;
+@@ -1185,12 +1195,18 @@ public class LSPConsoleToolWindowPanel extends SimpleToolWindowPanel implements
+                 return;
+             }
+             String stacktrace = getStackTrace(exception);
+-            tracesConsoleView.print(stacktrace, ConsoleViewContentType.ERROR_OUTPUT);
+             errorsConsoleView.print(stacktrace, ConsoleViewContentType.ERROR_OUTPUT);
+             errorCount++;
+             scheduleTitlesUpdate();
+         }
+ 
++        // EXPERIMENT #2921: one line, only in a tab which isn't empty
++        public void showStopLine() {
++            if (tracesConsoleView != null && tracesConsoleView.getContentSize() > 0) {
++                tracesConsoleView.print("The server was stopped unexpectedly. See Errors.\n", ConsoleViewContentType.ERROR_OUTPUT);
++            }
++        }
++
+         public void showLog(@NotNull MessageParams params, boolean error) {
+             if (logsConsoleView == null) {
+                 return;
+diff --git a/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorer.java b/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorer.java
+index 3a015659..45dddecc 100644
+--- a/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorer.java
++++ b/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorer.java
+@@ -456,6 +456,10 @@ public class LanguageServerExplorer extends SimpleToolWindowPanel implements Dis
+         return disposed || getProject().isDisposed() || listener.isDisposed();
+     }
+ 
++    public void showStopLine(LanguageServerProcessTreeNode processTreeNode) {
++        panel.showStopLine(processTreeNode);
++    }
++
+     public void showTrace(LanguageServerProcessTreeNode processTreeNode, String message) {
+         panel.showTrace(processTreeNode, message);
+     }
+diff --git a/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorerLifecycleListener.java b/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorerLifecycleListener.java
+index 5f5193ef..660767aa 100644
+--- a/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorerLifecycleListener.java
++++ b/src/main/java/com/redhat/devtools/lsp4ij/console/explorer/LanguageServerExplorerLifecycleListener.java
+@@ -139,6 +139,22 @@ public class LanguageServerExplorerLifecycleListener implements LanguageServerLi
+             showError(processTreeNode, exception);
+             processTreeNode.refresh();
+         });
++        // EXPERIMENT #2921: the line waits for the traces before it
++        var alarm = languageServer.getTraceFlushAlarm();
++        if (alarm != null) {
++            alarm.addRequest(() -> {
++                List<LSPTraceMessage> batch = new ArrayList<>();
++                LSPTraceMessage trace;
++                while ((trace = languageServer.pollTraceMessage()) != null) {
++                    batch.add(trace);
++                }
++                invokeLaterIfNeeded(() -> {
++                    if (explorer.isDisposed()) return;
++                    if (!batch.isEmpty()) showTraces(processTreeNode, batch);
++                    explorer.showStopLine(processTreeNode);
++                });
++            }, TRACE_FLUSH_DELAY_MS);
++        }
+     }
+ 
+     @Override
