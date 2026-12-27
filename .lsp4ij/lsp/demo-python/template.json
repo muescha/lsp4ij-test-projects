@@ -1,0 +1,8 @@
+{
+  "id": "demo-python",
+  "name": "Demo Python Server",
+  "programArgs": { "default": "/usr/bin/false" },
+  "fileTypeMappings": [
+    { "fileType": { "patterns": ["*.py"] }, "languageId": "python" }
+  ]
+}
