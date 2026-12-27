@@ -2,6 +2,10 @@
 
 For the issue [redhat-developer/lsp4ij#2924](https://github.com/redhat-developer/lsp4ij/issues/2924).
 
+## What you need
+
+- LSP4IJ 0.31.1 or later, as earlier releases don't read language servers from the project. A later release may have the issue fixed already.
+
 ## Language servers
 
 - Add `Ruby LSP` from its template, with `New Language Server`. It must not be installed (`gem uninstall ruby-lsp`).
