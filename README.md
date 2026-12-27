@@ -2,7 +2,14 @@
 
 For the issue [redhat-developer/lsp4ij#2922](https://github.com/redhat-developer/lsp4ij/issues/2922).
 
-`Demo Server` comes with this project, in `.lsp4ij/lsp/demo-server`. Its command is `/usr/bin/false`, which ends at once without writing anything (macOS and Linux).
+## What you need
+
+- LSP4IJ 0.31.1 or later, as earlier releases don't read language servers from the project. A later release may have the issue fixed already.
+- macOS or Linux, as `Demo Server` uses `/usr/bin/false`
+
+## Language server
+
+`Demo Server` comes with this project, in `.lsp4ij/lsp/demo-server`. Its command is `/usr/bin/false`, which ends at once without writing anything.
 
 ## Steps
 
