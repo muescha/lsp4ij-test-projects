@@ -14,14 +14,25 @@ Then open the folder in the IDE, and follow the README of the branch.
 
 The newest are at the top.
 
-- **[2924-install-question-settings](https://github.com/muescha/lsp4ij-test-projects/tree/2924-install-question-settings)**, for the issue [redhat-developer/lsp4ij#2924](https://github.com/redhat-developer/lsp4ij/issues/2924)
-  - The question whether to install a server, and the notification after `Not now`
-- **[2922-console-tab-names](https://github.com/muescha/lsp4ij-test-projects/tree/2922-console-tab-names)**, for the issue [redhat-developer/lsp4ij#2922](https://github.com/redhat-developer/lsp4ij/issues/2922)
-  - The names of the tabs in the LSP console
-- **[2921-console-tabs-errors](https://github.com/muescha/lsp4ij-test-projects/tree/2921-console-tabs-errors)**, for the issue [redhat-developer/lsp4ij#2921](https://github.com/redhat-developer/lsp4ij/issues/2921)
-  - The tabs of the LSP console after a crash
-- **[2912-status-bar-widget](https://github.com/muescha/lsp4ij-test-projects/tree/2912-status-bar-widget)**, for the pull request [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912)
-  - The status bar widget with a running, a failed and a not installed language server
+### [2924-install-question-settings](https://github.com/muescha/lsp4ij-test-projects/tree/2924-install-question-settings)
+
+- **Issue:** [redhat-developer/lsp4ij#2924](https://github.com/redhat-developer/lsp4ij/issues/2924)
+- **Shows:** the question whether to install a server, and the notification after `Not now`
+
+### [2922-console-tab-names](https://github.com/muescha/lsp4ij-test-projects/tree/2922-console-tab-names)
+
+- **Issue:** [redhat-developer/lsp4ij#2922](https://github.com/redhat-developer/lsp4ij/issues/2922)
+- **Shows:** the names of the tabs in the LSP console
+
+### [2921-console-tabs-errors](https://github.com/muescha/lsp4ij-test-projects/tree/2921-console-tabs-errors)
+
+- **Issue:** [redhat-developer/lsp4ij#2921](https://github.com/redhat-developer/lsp4ij/issues/2921)
+- **Shows:** the tabs of the LSP console after a crash
+
+### [2912-status-bar-widget](https://github.com/muescha/lsp4ij-test-projects/tree/2912-status-bar-widget)
+
+- **Pull request:** [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912)
+- **Shows:** the status bar widget with a running, a failed and a not installed language server
 
 ## Conventions
 
