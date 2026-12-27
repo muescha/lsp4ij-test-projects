@@ -1,0 +1,8 @@
+{
+  "id": "demo-server",
+  "name": "Demo Server",
+  "programArgs": { "default": "/usr/bin/false" },
+  "fileTypeMappings": [
+    { "fileType": { "patterns": ["*.lua"] }, "languageId": "lua" }
+  ]
+}
