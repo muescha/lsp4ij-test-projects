@@ -43,5 +43,5 @@ The newest are at the top.
 
 - **Branch name:** the number of the issue or pull request in redhat-developer/lsp4ij, then the topic. Both share one sequence of numbers, so the number is enough.
 - **One to one:** an issue which comes out of a pull request gets a branch of its own, also when the files are nearly the same.
-- **Comments:** a comment which shows something else than its issue or pull request, such as a suggestion with a patch, gets a branch of its own too, with the same number and another topic.
+- **Comments:** a comment gets a branch of its own, with the same number and another topic, when it shows something else than the first post, such as a suggestion with a patch, or when what it needs differs from the project of the first post, as after a change of the issue. So each comment can be repeated on its own, and the project of the first post stays as it was described there.
 - **Branches stay:** they are neither merged nor deleted, as issues link to them.
