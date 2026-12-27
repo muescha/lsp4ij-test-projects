@@ -13,4 +13,4 @@ For the issue [redhat-developer/lsp4ij#2924](https://github.com/redhat-developer
 2. Choose `Not now`. The next notification has only `Show Logs` and `Open LSP4IJ documentation`.
 3. For comparison, open `tool.py`, which isn't in a source root. The notification about it has `Edit Server`.
 
-Seen in IntelliJ IDEA 2025.3 at redhat-developer/lsp4ij@12cc497378bff7669a933852a22f08cfe3847174, the state of [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912) at that time.
+Seen in IntelliJ IDEA 2025.3 at [redhat-developer/lsp4ij@12cc497](https://github.com/redhat-developer/lsp4ij/commit/12cc497378bff7669a933852a22f08cfe3847174), the state of [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912) at that time.
