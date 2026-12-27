@@ -2,7 +2,20 @@
 
 For the issue [redhat-developer/lsp4ij#2921](https://github.com/redhat-developer/lsp4ij/issues/2921).
 
-`Demo Server` comes with this project, in `.lsp4ij/lsp/demo-server`. Its command is `/usr/bin/false`, which ends at once without writing anything (macOS and Linux).
+## What you need
+
+- LSP4IJ from the pull request [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912), planned for 0.31.3, as the console doesn't show an unexpected stop without it. Until it is released, either:
+  - install the plugin zip from the artifacts of [its build](https://github.com/redhat-developer/lsp4ij/actions/runs/52117150492) (needs a GitHub login, kept until 2027-03-27)
+  - or run it from a checkout of the pull request:
+
+    ```bash
+    ./gradlew runIde --args="<path of this project>"
+    ```
+- macOS or Linux, as `Demo Server` uses `/usr/bin/false`
+
+## Language server
+
+`Demo Server` comes with this project, in `.lsp4ij/lsp/demo-server`. Its command is `/usr/bin/false`, which ends at once without writing anything.
 
 ## Steps
 
