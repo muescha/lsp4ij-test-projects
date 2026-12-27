@@ -10,4 +10,4 @@ For the issue [redhat-developer/lsp4ij#2922](https://github.com/redhat-developer
 2. Open `LSP Consoles` in the tool window `Language Servers`, and select the crashed instance of `Demo Server`.
 3. Look at the names of the tabs: `Traces`, `Logs` and `Errors`.
 
-Seen in IntelliJ IDEA 2025.3 at redhat-developer/lsp4ij@12cc497378bff7669a933852a22f08cfe3847174, the state of [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912) at that time.
+Seen in IntelliJ IDEA 2025.3 at [redhat-developer/lsp4ij@12cc497](https://github.com/redhat-developer/lsp4ij/commit/12cc497378bff7669a933852a22f08cfe3847174), the state of [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912) at that time.
