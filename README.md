@@ -77,3 +77,5 @@ dependencies {
 - The features in an editor, as the IDE runs without a window.
 - The plugin without LSP4IJ installed.
 - IntelliJ 2025.3, and DAP.
+
+Pair-programmed with ❤️ by @muescha and ⚙️ by 🤖 [Claude Code](https://claude.com/claude-code)
