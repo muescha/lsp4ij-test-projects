@@ -2,19 +2,19 @@
 
 For a [comment](https://github.com/redhat-developer/lsp4ij/issues/459#issuecomment-8143748759) on the issue [redhat-developer/lsp4ij#459](https://github.com/redhat-developer/lsp4ij/issues/459). A plugin which supports both clients fails with a `LinkageError`, as the IDE and LSP4IJ each have their own LSP4J. The workaround puts each client in a content module of its own.
 
-This is a small IntelliJ plugin, and a script which builds it and runs it in an IDE without a window. There is nothing to open in the IDE.
+This is a small IntelliJ plugin, with a Gradle build, and a script which builds it and runs it in an IDE without a window. There is nothing to open in the IDE.
 
 ## What you need
 
-- IntelliJ IDEA 2025.3 or later. The test ran with 2026.1.4 and 2026.3.2, and with the 2025.3 which Gradle downloads for building plugins.
-- LSP4IJ 0.31.1: download the zip from its [release](https://github.com/redhat-developer/lsp4ij/releases/tag/0.31.1), and unzip it. The script needs the folder `lsp4ij`, which has the folder `lib` in it.
+- IntelliJ IDEA 2025.3 or later. This Gradle build ran with 2026.1.4 and 2026.3.2. An earlier version of this project, with a script instead of Gradle, also ran with the 2025.3 which Gradle downloads for building plugins.
+- A network connection for the first build: Gradle downloads itself, its plugin, and LSP4IJ 0.31.1 from the JetBrains Marketplace. The version is in [gradle.properties](gradle.properties).
 - macOS, with Python 3 as `python3` on the `PATH`. The script starts the IDE from an `.app`, so on Linux and Windows its paths need a change.
-- No Gradle and no JDK: the script uses the `javac` of the IDE's own runtime. If that has none, it takes the `javac` on the `PATH`, which must be able to build for Java 21.
+- No JDK: the script runs Gradle with the IDE's own runtime. If that has no `javac`, set `JAVA_HOME` to a JDK which can read the classes of the IDE.
 
 ## Build and run
 
 ```bash
-./test.sh "/Applications/IntelliJ IDEA.app" ~/Downloads/lsp4ij
+./test.sh "/Applications/IntelliJ IDEA.app"
 ```
 
 - It takes about one minute for each setup, and stops an IDE which takes longer than 3 minutes.
@@ -25,8 +25,8 @@ This is a small IntelliJ plugin, and a script which builds it and runs it in an 
 
 | Setup | Clients in the plugin | LSP4IJ |
 |---|---|---|
-| `optional-depends` | two optional `<depends>`: [plugin.xml](descriptors/optional-depends/META-INF/plugin.xml) | as released |
-| `content-modules` | two content modules, the workaround: [plugin.xml](descriptors/content-modules/META-INF/plugin.xml) | as released |
+| `optional-depends` | two optional `<depends>`: [plugin.xml](optional-depends/META-INF/plugin.xml) | as released |
+| `content-modules` | two content modules, the workaround: [plugin.xml](src/main/resources/META-INF/plugin.xml) | as released |
 | `content-modules-without-lsp4ij` | two content modules | not installed |
 | `optional-depends-without-lsp4j` | two optional `<depends>` | without its LSP4J jars, only since IntelliJ 2026.3 |
 
@@ -45,35 +45,36 @@ If the last line isn't `done`, the run doesn't count. The log of the IDE is in `
 
 ## How the plugin is built
 
-The steps are in [test.sh](test.sh). With content modules, the plugin has three jars:
+It is a build with the IntelliJ Platform Gradle Plugin, with a subproject for each module:
+
+| Folder | Content | Goes into |
+|---|---|---|
+| [src](src/main) | [plugin.xml](src/main/resources/META-INF/plugin.xml), and the start of the test | the main jar |
+| [shared](shared) | the interface which both modules implement, without LSP4J | the main jar, with `pluginComposedModule` |
+| [nativeclient](nativeclient) | the module for the LSP client of the IDE | a jar of its own, with `pluginModule` |
+| [lsp4ij](lsp4ij) | the module for LSP4IJ | a jar of its own, with `pluginModule` |
+| [optional-depends](optional-depends/META-INF) | the descriptors of the setup which fails | the main jar, only in that setup |
+
+With content modules, the plugin has three jars:
 
 ```text
-test459/lib/test459.jar                          META-INF/plugin.xml, and the code without LSP4J
+test459/lib/test459-1.0.jar                      META-INF/plugin.xml, and the code without LSP4J
 test459/lib/modules/test459.nativeclient.jar     test459.nativeclient.xml, and the code for the native client
 test459/lib/modules/test459.lsp4ij.jar           test459.lsp4ij.xml, and the code for LSP4IJ
 ```
 
-- The name of each jar in `lib/modules/` is the name of the module in `<content>`, and its descriptor `<module>.xml` is in the root of the jar.
-- Each descriptor names only the client of its module in `<dependencies>`: [test459.nativeclient.xml](descriptors/content-modules/test459.nativeclient.xml), [test459.lsp4ij.xml](descriptors/content-modules/test459.lsp4ij.xml).
-- Each module is compiled against the LSP4J which it gets at runtime: the native client against that of the IDE, the other one against that of LSP4IJ.
+- The name of each jar in `lib/modules/` must be the name of the module in `<content>`. Gradle names it `<rootProject.name>.<subproject>.jar`, so the names in [settings.gradle.kts](settings.gradle.kts) must fit. Otherwise the plugin doesn't load: `Cannot resolve test459.nativeclient.xml`.
+- The descriptor `<module>.xml` is in the root of the jar. It names only the client of its module in `<dependencies>`: [test459.nativeclient.xml](nativeclient/src/main/resources/test459.nativeclient.xml), [test459.lsp4ij.xml](lsp4ij/src/main/resources/test459.lsp4ij.xml).
+- `plugin.xml` must not have a `<depends>` on one of the two clients, also not a required one.
+- Each module is compiled against the LSP4J which it gets at runtime. The LSP4J of the IDE is also on the classpath of the module for LSP4IJ, and comes first, so [its build](lsp4ij/build.gradle.kts) changes the order.
 - The main jar must not have the classes of the modules, and its code must not use LSP4J.
-- No jar of the plugin may contain LSP4J. The LSP4J jar of some IDEs, such as 2025.3, also has the sources, and `javac` compiles them into the plugin, unless it gets another `-sourcepath`, as in the script.
+- No jar of the plugin may contain LSP4J.
 
-### In a plugin with Gradle
+To build only the zip of the plugin, in `build/distributions`:
 
-This project doesn't use Gradle, so this part isn't tested here. With the IntelliJ Platform Gradle Plugin, each client goes into a subproject of its own. [`pluginModule`](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html) puts the jar of a subproject into `lib/modules/`:
-
-```kotlin
-dependencies {
-    intellijPlatform {
-        pluginModule(implementation(project(":nativeclient")))
-        pluginModule(implementation(project(":lsp4ij")))
-    }
-}
+```bash
+./gradlew buildPlugin -Pide="/Applications/IntelliJ IDEA.app"
 ```
-
-- Don't use `pluginComposedModule`: it merges the subproject into the main jar.
-- Check the built zip: the jars in `lib/modules/` must have the names of the modules in `<content>`.
 
 ## Not covered
 

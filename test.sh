@@ -1,47 +1,25 @@
 #!/bin/bash
-# Builds the test plugin against an IDE, and runs it there in each setup.
-# Usage: ./test.sh <IntelliJ IDEA.app> <folder of the unzipped LSP4IJ plugin>
+# Builds the test plugin with Gradle against an IDE, and runs it there in each setup.
+# Usage: ./test.sh <IntelliJ IDEA.app>
 # It uses folders of its own in build/, not the settings and plugins of your IDE.
 set -e
-[ $# = 2 ] && [ -d "$1/Contents/lib" ] && [ -d "$2/lib" ] || { sed -n '2,4p' "$0"; exit 2; }
+[ $# = 1 ] && [ -d "$1/Contents/lib" ] || { sed -n '2,4p' "$0"; exit 2; }
 APP="$(cd "$1" && pwd)/Contents"
-LSP4IJ="$(cd "$2" && pwd)"
 cd "$(dirname "$0")"
 ROOT="$PWD"
 rm -rf build
-mkdir -p build/classes/{main,nativeclient,lsp4ij}
 
-# Each part is compiled against the LSP4J which it gets at runtime
-JAVAC="$APP/jbr/Contents/Home/bin/javac"
-[ -x "$JAVAC" ] || JAVAC=javac
-# Without -sourcepath, javac also compiles the sources which some LSP4J jars contain, and the plugin gets a copy of LSP4J
-mkdir -p build/no-sources
-OPTIONS=(-nowarn -Xlint:none -proc:none --release 21 -implicit:none -sourcepath build/no-sources)
-"$JAVAC" "${OPTIONS[@]}" -cp "$APP/lib/*" -d build/classes/main src/main/test459/*.java
-"$JAVAC" "${OPTIONS[@]}" -cp "build/classes/main:$APP/lib/*" -d build/classes/nativeclient src/nativeclient/test459/nativeclient/*.java
-"$JAVAC" "${OPTIONS[@]}" -cp "build/classes/main:$LSP4IJ/lib/*:$APP/lib/*" -d build/classes/lsp4ij src/lsp4ij/test459/lsp4ij/*.java
+# The JDK must be able to read the classes of the IDE, so take the one of the IDE, if it has a compiler
+[ -x "$APP/jbr/Contents/Home/bin/javac" ] && export JAVA_HOME="$APP/jbr/Contents/Home"
 
-jar_of() { # <jar> <folder>...
-  local jar="$ROOT/$1" folder; shift
-  mkdir -p "$(dirname "$jar")"
-  for folder in "$@"; do (cd "$folder" && zip -qr "$jar" . -x '*.DS_Store'); done
-}
-
-# One jar, and both clients in optional <depends>
-jar_of build/plugins/optional-depends/test459/lib/test459.jar build/classes/main build/classes/nativeclient build/classes/lsp4ij descriptors/optional-depends
-
-# A jar for the main module, and one for the content module of each client
-CONTENT=build/plugins/content-modules/test459/lib
-mkdir -p build/descriptors/{main,nativeclient,lsp4ij}
-cp -R descriptors/content-modules/META-INF build/descriptors/main/
-cp descriptors/content-modules/test459.nativeclient.xml build/descriptors/nativeclient/
-cp descriptors/content-modules/test459.lsp4ij.xml build/descriptors/lsp4ij/
-jar_of $CONTENT/test459.jar build/classes/main build/descriptors/main
-jar_of $CONTENT/modules/test459.nativeclient.jar build/classes/nativeclient build/descriptors/nativeclient
-jar_of $CONTENT/modules/test459.lsp4ij.jar build/classes/lsp4ij build/descriptors/lsp4ij
-
-cp -R "$LSP4IJ" build/plugins/optional-depends/lsp4ij
-cp -R "$LSP4IJ" build/plugins/content-modules/lsp4ij
+# The plugin and LSP4IJ, as Gradle puts them into the sandbox of an IDE
+mkdir -p build/plugins
+for setup in optional-depends content-modules; do
+  ./gradlew -q prepareSandbox -Pide="${APP%/Contents}" -Psetup=$setup
+  PLUGINS="$(find build/sandbox/$setup -type d -name plugins | head -1)"
+  [ -d "$PLUGINS/test459" ] && [ -d "$PLUGINS/lsp4ij" ] || { echo "No sandbox found for $setup"; exit 1; }
+  cp -R "$PLUGINS" build/plugins/$setup
+done
 
 # As content-modules, but without LSP4IJ
 cp -R build/plugins/content-modules build/plugins/content-modules-without-lsp4ij
