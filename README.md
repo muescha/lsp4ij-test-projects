@@ -39,6 +39,11 @@ The newest are at the top.
 - **Pull request:** [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912)
 - **Shows:** the status bar widget with a running, a failed and a not installed language server
 
+### [459-native-client-workaround](https://github.com/muescha/lsp4ij-test-projects/tree/459-native-client-workaround)
+
+- **Comment on the issue:** [redhat-developer/lsp4ij#459](https://github.com/redhat-developer/lsp4ij/issues/459#issuecomment-8143748759)
+- **Shows:** a plugin with the native LSP client and LSP4IJ, which fails with a `LinkageError`, and works with a content module for each client
+
 ## Conventions
 
 - **Branch name:** the number of the issue or pull request in redhat-developer/lsp4ij, then the topic. Both share one sequence of numbers, so the number is enough.
