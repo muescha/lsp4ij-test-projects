@@ -34,7 +34,8 @@ public class Starter implements ApplicationStarter {
             for (Probe probe : probes) {
                 probe.run(project, Starter::step);
             }
-            log(probes.size() == 2 ? "done" : "INCOMPLETE: " + probes.size() + " of 2 clients were loaded");
+            int expected = Integer.getInteger("test459.clients");
+            log(probes.size() == expected ? "done" : "INCOMPLETE: " + probes.size() + " of " + expected + " clients were loaded");
             exitCode = 0;
         } catch (Throwable e) {
             log("ERROR " + e);

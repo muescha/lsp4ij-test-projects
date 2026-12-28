@@ -14,7 +14,9 @@ mkdir -p build/classes/{main,nativeclient,lsp4ij}
 # Each part is compiled against the LSP4J which it gets at runtime
 JAVAC="$APP/jbr/Contents/Home/bin/javac"
 [ -x "$JAVAC" ] || JAVAC=javac
-OPTIONS=(-nowarn -Xlint:none -proc:none --release 21)
+# Without -sourcepath, javac also compiles the sources which some LSP4J jars contain, and the plugin gets a copy of LSP4J
+mkdir -p build/no-sources
+OPTIONS=(-nowarn -Xlint:none -proc:none --release 21 -implicit:none -sourcepath build/no-sources)
 "$JAVAC" "${OPTIONS[@]}" -cp "$APP/lib/*" -d build/classes/main src/main/test459/*.java
 "$JAVAC" "${OPTIONS[@]}" -cp "build/classes/main:$APP/lib/*" -d build/classes/nativeclient src/nativeclient/test459/nativeclient/*.java
 "$JAVAC" "${OPTIONS[@]}" -cp "build/classes/main:$LSP4IJ/lib/*:$APP/lib/*" -d build/classes/lsp4ij src/lsp4ij/test459/lsp4ij/*.java
@@ -41,7 +43,11 @@ jar_of $CONTENT/modules/test459.lsp4ij.jar build/classes/lsp4ij build/descriptor
 cp -R "$LSP4IJ" build/plugins/optional-depends/lsp4ij
 cp -R "$LSP4IJ" build/plugins/content-modules/lsp4ij
 
-SETUPS="optional-depends content-modules"
+# As content-modules, but without LSP4IJ
+cp -R build/plugins/content-modules build/plugins/content-modules-without-lsp4ij
+rm -r build/plugins/content-modules-without-lsp4ij/lsp4ij
+
+SETUPS="optional-depends content-modules content-modules-without-lsp4ij"
 # LSP4IJ can use the LSP4J of the IDE only since 2026.3, which has LSP4J 1.0.0
 if ls "$APP"/lib/intellij.libraries.eclipse.lsp4j.jar >/dev/null 2>&1; then
   cp -R build/plugins/optional-depends build/plugins/optional-depends-without-lsp4j
@@ -51,6 +57,7 @@ fi
 
 for setup in $SETUPS; do
   RUN="$ROOT/build/run/$setup"
+  CLIENTS=2; [ $setup = content-modules-without-lsp4ij ] && CLIENTS=1
   mkdir -p "$RUN/project/.idea"
   cat > "$RUN/idea.properties" <<EOF
 idea.config.path=$RUN/config
@@ -63,6 +70,7 @@ EOF
 -Djava.awt.headless=true
 -Didea.trust.all.projects=true
 -Dtest459.result=$RUN/result.txt
+-Dtest459.clients=$CLIENTS
 -Dtest459.server=$ROOT/server/minimal_server.py
 EOF
   echo "=== $setup"
