@@ -20,11 +20,13 @@ public class Lsp4ijProbe implements Probe {
 
     private static volatile boolean initializeParamsCalled;
 
+    private static volatile Throwable startError;
+
     @Override
     public void run(Project project, Report report) {
         report.step("LSP4IJ, server start", () -> startServer(project));
         report.step("LSP4IJ, getTooltip(Diagnostic)", Lsp4ijProbe::callTooltip);
-        report.step("LSP4IJ, Diagnostic is from", () -> Diagnostic.class.getClassLoader().toString());
+        report.step("LSP4IJ, Diagnostic is from", Lsp4ijProbe::diagnosticLoader);
     }
 
     private static String startServer(Project project) throws Throwable {
@@ -33,12 +35,15 @@ public class Lsp4ijProbe implements Probe {
         String status = null;
         for (int i = 0; i < 100; i++) {
             status = String.valueOf(manager.getServerStatus(SERVER_ID));
+            if (startError != null) {
+                throw startError;
+            }
             if ("started".equals(status) && initializeParamsCalled) {
                 return status;
             }
             Thread.sleep(200);
         }
-        throw new IllegalStateException("the server is " + status);
+        throw new IllegalStateException("the server is " + status + ", see idea.log");
     }
 
     /** Calls the overridden method as LSP4IJ does: with a Diagnostic of LSP4IJ. */
@@ -46,8 +51,21 @@ public class Lsp4ijProbe implements Probe {
         Class<?> diagnosticClass = LSPDiagnosticFeature.class.getClassLoader().loadClass("org.eclipse.lsp4j.Diagnostic");
         Object diagnostic = diagnosticClass.getConstructor().newInstance();
         diagnosticClass.getMethod("setSource", String.class).invoke(diagnostic, "test459");
-        return (String) LSPDiagnosticFeature.class.getMethod("getTooltip", diagnosticClass)
+        String tooltip = (String) LSPDiagnosticFeature.class.getMethod("getTooltip", diagnosticClass)
                 .invoke(new DiagnosticFeature(), diagnostic);
+        if (!"called, the source is test459".equals(tooltip)) {
+            throw new IllegalStateException("the overridden method was not called, the tooltip is " + tooltip);
+        }
+        return tooltip;
+    }
+
+    /** This class and the client must use the same Diagnostic. */
+    private static String diagnosticLoader() throws Throwable {
+        Class<?> ofClient = LSPDiagnosticFeature.class.getClassLoader().loadClass("org.eclipse.lsp4j.Diagnostic");
+        if (ofClient != Diagnostic.class) {
+            throw new IllegalStateException(Diagnostic.class.getClassLoader() + ", but the one of the client is from " + ofClient.getClassLoader());
+        }
+        return Diagnostic.class.getClassLoader().toString();
     }
 
     public static class Factory implements LanguageServerFactory {
@@ -60,15 +78,25 @@ public class Lsp4ijProbe implements Probe {
 
         @Override
         public LSPClientFeatures createClientFeatures() {
-            return new ClientFeatures().setDiagnosticFeature(new DiagnosticFeature());
+            try {
+                return new ClientFeatures().setDiagnosticFeature(new DiagnosticFeature());
+            } catch (Throwable e) {
+                startError = e;
+                throw e;
+            }
         }
     }
 
     private static class ClientFeatures extends LSPClientFeatures {
         @Override
         public void initializeParams(InitializeParams params) {
-            super.initializeParams(params);
-            initializeParamsCalled = true;
+            try {
+                super.initializeParams(params);
+                initializeParamsCalled = true;
+            } catch (Throwable e) {
+                startError = e;
+                throw e;
+            }
         }
     }
 

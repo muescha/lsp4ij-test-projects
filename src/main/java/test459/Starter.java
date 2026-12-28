@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 
-/** Runs the checks in a headless IDE: {@code idea test459 <project>}. It uses no LSP4J class. */
+/** Runs the checks in a headless IDE: {@code idea test459 <project>}, with the system properties which test.sh sets. It uses no LSP4J class. */
 public class Starter implements ApplicationStarter {
 
     private static final ExtensionPointName<Probe> PROBES = ExtensionPointName.create("test459.probe");
@@ -36,7 +36,7 @@ public class Starter implements ApplicationStarter {
             }
             int expected = Integer.getInteger("test459.clients");
             log(probes.size() == expected ? "done" : "INCOMPLETE: " + probes.size() + " of " + expected + " clients were loaded");
-            exitCode = 0;
+            exitCode = probes.size() == expected ? 0 : 1;
         } catch (Throwable e) {
             log("ERROR " + e);
         }
@@ -47,6 +47,8 @@ public class Starter implements ApplicationStarter {
         try {
             log("ok    " + name + ": " + step.run());
         } catch (Throwable e) {
+            // The stack trace goes to the output of the IDE
+            e.printStackTrace();
             Throwable cause = e;
             while (cause.getCause() != null) {
                 cause = cause.getCause();

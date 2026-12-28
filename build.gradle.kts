@@ -23,7 +23,7 @@ val contentModules = when (val setup = property("setup")) {
 dependencies {
     intellijPlatform {
         local(property("ide").toString())
-        // Only for the sandbox: the code of the main jar doesn't use LSP4IJ
+        // Only for the sandbox: the code of this project doesn't use LSP4IJ, only the subproject lsp4ij does
         plugin("com.redhat.devtools.lsp4ij", property("lsp4ijVersion").toString())
 
         pluginComposedModule(implementation(project(":shared")))
@@ -46,5 +46,6 @@ if (!contentModules) {
 intellijPlatform {
     sandboxContainer = layout.buildDirectory.dir("sandbox/${property("setup")}")
     buildSearchableOptions = false
-    instrumentCode = false
+    // Otherwise Gradle sets it to the version of the IDE of the build
+    pluginConfiguration { ideaVersion { sinceBuild = "253" } }
 }

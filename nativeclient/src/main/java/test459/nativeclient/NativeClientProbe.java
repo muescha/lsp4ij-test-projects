@@ -15,13 +15,15 @@ import test459.Probe;
 /** The native LSP client of the IDE. */
 public class NativeClientProbe implements Probe {
 
+    private static volatile boolean capabilitiesCalled;
+
     private static volatile Throwable capabilitiesError;
 
     @Override
     public void run(Project project, Report report) {
         report.step("native client, server start", () -> startServer(project));
         report.step("native client, getTooltip(Diagnostic)", NativeClientProbe::callTooltip);
-        report.step("native client, Diagnostic is from", () -> Diagnostic.class.getClassLoader().toString());
+        report.step("native client, Diagnostic is from", NativeClientProbe::diagnosticLoader);
     }
 
     private static String startServer(Project project) throws Throwable {
@@ -35,12 +37,12 @@ public class NativeClientProbe implements Probe {
             if (capabilitiesError != null) {
                 throw capabilitiesError;
             }
-            if ("Running".equals(state)) {
+            if ("Running".equals(state) && capabilitiesCalled) {
                 return state;
             }
             Thread.sleep(200);
         }
-        throw new IllegalStateException("the server is " + state);
+        throw new IllegalStateException("the server is " + state + ", see idea.log");
     }
 
     /** Calls the overridden method as the IDE does: with a Diagnostic of the IDE. */
@@ -48,8 +50,21 @@ public class NativeClientProbe implements Probe {
         Class<?> diagnosticClass = LspDiagnosticsSupport.class.getClassLoader().loadClass("org.eclipse.lsp4j.Diagnostic");
         Object diagnostic = diagnosticClass.getConstructor().newInstance();
         diagnosticClass.getMethod("setSource", String.class).invoke(diagnostic, "test459");
-        return (String) LspDiagnosticsSupport.class.getMethod("getTooltip", diagnosticClass)
+        String tooltip = (String) LspDiagnosticsSupport.class.getMethod("getTooltip", diagnosticClass)
                 .invoke(new DiagnosticsSupport(), diagnostic);
+        if (!"called, the source is test459".equals(tooltip)) {
+            throw new IllegalStateException("the overridden method was not called, the tooltip is " + tooltip);
+        }
+        return tooltip;
+    }
+
+    /** This class and the client must use the same Diagnostic. */
+    private static String diagnosticLoader() throws Throwable {
+        Class<?> ofClient = LspDiagnosticsSupport.class.getClassLoader().loadClass("org.eclipse.lsp4j.Diagnostic");
+        if (ofClient != Diagnostic.class) {
+            throw new IllegalStateException(Diagnostic.class.getClassLoader() + ", but the one of the client is from " + ofClient.getClassLoader());
+        }
+        return Diagnostic.class.getClassLoader().toString();
     }
 
     public static class Provider implements LspServerSupportProvider {
@@ -80,6 +95,7 @@ public class NativeClientProbe implements Probe {
             try {
                 ClientCapabilities capabilities = super.getClientCapabilities();
                 capabilities.setExperimental("test459");
+                capabilitiesCalled = true;
                 return capabilities;
             } catch (Throwable e) {
                 capabilitiesError = e;

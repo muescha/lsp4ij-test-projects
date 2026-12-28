@@ -13,5 +13,3 @@ dependencies {
         local(property("ide").toString())
     }
 }
-
-intellijPlatform { instrumentCode = false }

@@ -17,8 +17,6 @@ dependencies {
     }
 }
 
-intellijPlatform { instrumentCode = false }
-
 // The LSP4J of the IDE is also on the classpath, and comes first. Compile against the one of LSP4IJ, as at runtime.
 tasks.compileJava {
     val all = classpath
