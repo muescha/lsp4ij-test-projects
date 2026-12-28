@@ -1,0 +1,12 @@
+<idea-plugin>
+    <dependencies>
+        <plugin id="com.redhat.devtools.lsp4ij"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="test459">
+        <probe implementation="test459.lsp4ij.Lsp4ijProbe"/>
+    </extensions>
+    <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+        <server id="test459" name="Test 459" factoryClass="test459.lsp4ij.Lsp4ijProbe$Factory"/>
+    </extensions>
+</idea-plugin>

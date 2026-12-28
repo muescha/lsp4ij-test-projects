@@ -1,0 +1,8 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="test459">
+        <probe implementation="test459.nativeclient.NativeClientProbe"/>
+    </extensions>
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.serverSupportProvider implementation="test459.nativeclient.NativeClientProbe$Provider"/>
+    </extensions>
+</idea-plugin>

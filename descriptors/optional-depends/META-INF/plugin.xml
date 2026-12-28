@@ -1,0 +1,18 @@
+<idea-plugin>
+    <id>test459</id>
+    <name>Test 459</name>
+    <version>1.0</version>
+    <vendor>lsp4ij-test-projects</vendor>
+    <idea-version since-build="253"/>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="nativeclient.xml">com.intellij.modules.lsp</depends>
+    <depends optional="true" config-file="lsp4ij.xml">com.redhat.devtools.lsp4ij</depends>
+
+    <extensionPoints>
+        <extensionPoint qualifiedName="test459.probe" interface="test459.Probe" dynamic="true"/>
+    </extensionPoints>
+    <extensions defaultExtensionNs="com.intellij">
+        <appStarter id="test459" implementation="test459.Starter"/>
+    </extensions>
+</idea-plugin>
