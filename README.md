@@ -4,9 +4,9 @@ For the issue [redhat-developer/lsp4ij#2921](https://github.com/redhat-developer
 
 ## What you need
 
-- LSP4IJ from the pull request [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912), planned for 0.31.3, as the console doesn't show an unexpected stop without it. Until it is released, either:
-  - install the plugin zip from the artifacts of [its build](https://github.com/redhat-developer/lsp4ij/actions/runs/52117150492) (needs a GitHub login, kept until 2027-03-27)
-  - or run it from a checkout of the pull request:
+- LSP4IJ with the pull request [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912), as the console doesn't show an unexpected stop without it, but without [redhat-developer/lsp4ij#2931](https://github.com/redhat-developer/lsp4ij/pull/2931), which resolved the issue. Both are planned for 0.31.3, so no release shows what is described here. Either:
+  - install the plugin zip from the artifacts of [this build](https://github.com/redhat-developer/lsp4ij/actions/runs/52117150492) (needs a GitHub login, kept until 2027-03-27)
+  - or run it from a checkout of the pull request [redhat-developer/lsp4ij#2912](https://github.com/redhat-developer/lsp4ij/pull/2912):
 
     ```bash
     ./gradlew runIde --args="<path of this project>"
